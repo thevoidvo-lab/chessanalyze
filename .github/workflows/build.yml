@@ -1,0 +1,63 @@
+name: Build ChessAnalyzer APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip ChessAnalyzer project
+        run: unzip -o ChessAnalyzer.zip -d .
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: sdkmanager "ndk;26.3.11579264"
+
+      - name: Build Stockfish for arm64-v8a & armeabi-v7a
+        run: |
+          NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
+          TOOLCHAIN="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          git clone --depth 1 https://github.com/official-stockfish/Stockfish.git /tmp/Stockfish
+          cd /tmp/Stockfish/src
+
+          # Download NNUE networks required by Stockfish
+          make net
+
+          # Build arm64-v8a
+          make -j$(nproc) build ARCH=armv8 CXX="$TOOLCHAIN/aarch64-linux-android26-clang++" COMP=clang LDFLAGS="-static-libstdc++"
+          mkdir -p "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a"
+          cp stockfish "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/libstockfish.so"
+
+          # Clean & build armeabi-v7a
+          make clean
+          make -j$(nproc) build ARCH=armv7 CXX="$TOOLCHAIN/armv7a-linux-androideabi26-clang++" COMP=clang LDFLAGS="-static-libstdc++"
+          mkdir -p "$GITHUB_WORKSPACE/app/src/main/jniLibs/armeabi-v7a"
+          cp stockfish "$GITHUB_WORKSPACE/app/src/main/jniLibs/armeabi-v7a/libstockfish.so"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChessAnalyzer-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
