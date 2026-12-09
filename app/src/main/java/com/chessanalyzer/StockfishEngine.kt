@@ -32,7 +32,11 @@ class StockfishEngine(context: Context) {
         if (!nnueFile.exists()) {
             assetManager.open("stockfish_nnue.nnue").use { input ->
                 nnueFile.outputStream().use { output ->
-                    input.copyTo(output)
+                    val buffer = ByteArray(8192)
+                    var read: Int
+                    while (input.read(buffer).also { read = it } != -1) {
+                        output.write(buffer, 0, read)
+                    }
                 }
             }
         }
