@@ -32,20 +32,6 @@ jobs:
           git clone --depth 1 https://github.com/official-stockfish/Stockfish.git app/src/main/cpp/stockfish
           make -C app/src/main/cpp/stockfish/src net
 
-      - name: Generate network_dump.inc
-        run: |
-          NNUE_FILE=$(ls app/src/main/cpp/stockfish/src/nn-*.nnue | head -1)
-          python3 - "$NNUE_FILE" << 'PYEOF'
-import sys
-data = open(sys.argv[1], 'rb').read()
-lines = ['{']
-for i in range(0, len(data), 12):
-    chunk = data[i:i+12]
-    lines.append('  ' + ', '.join('0x{:02x}'.format(b) for b in chunk) + ',')
-lines.append('}')
-open('app/src/main/cpp/stockfish/src/universal/network_dump.inc', 'w').write('\n'.join(lines) + '\n')
-PYEOF
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
