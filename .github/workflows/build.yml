@@ -27,11 +27,12 @@ jobs:
           yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
           "$SDKMGR" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264" "cmake;3.22.1"
 
-      - name: Fetch Stockfish source & NNUE networks
-        run: |
-          rm -rf app/src/main/cpp/stockfish
-          git clone --depth 1 https://github.com/official-stockfish/Stockfish.git app/src/main/cpp/stockfish
-          make -C app/src/main/cpp/stockfish/src net
+      # Opsional: Stockfish sudah ada di ZIP, tapi kalau ingin versi terbaru dari GitHub:
+      #- name: Fetch Stockfish source & NNUE networks
+      #  run: |
+      #    rm -rf app/src/main/cpp/stockfish
+      #    git clone --depth 1 https://github.com/official-stockfish/Stockfish.git app/src/main/cpp/stockfish
+      #    make -C app/src/main/cpp/stockfish/src net
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
