@@ -27,26 +27,24 @@ class StockfishEngine(context: Context) {
 
     private var initialized = false
 
-    private fun copyNnueFromAssets(assetManager: AssetManager, context: Context): String {
-        val nnueFile = File(context.filesDir, "nn-6abd563d6cfa.nnue")
-        if (!nnueFile.exists()) {
-            assetManager.open("stockfish_nnue.nnue").use { input ->
-                nnueFile.outputStream().use { output ->
-                    val buffer = ByteArray(8192)
-                    var read: Int
-                    while (input.read(buffer).also { read = it } != -1) {
-                        output.write(buffer, 0, read)
-                    }
-                }
-            }
-        }
-        return nnueFile.absolutePath
-    }
-
     fun start(): Boolean {
         if (initialized) return true
         return try {
-            val nnuePath = copyNnueFromAssets(context.assets, context)
+            // Copy NNUE from assets to internal storage
+            val nnueFile = File(context.filesDir, "nn-6abd563d6cfa.nnue")
+            if (!nnueFile.exists()) {
+                context.assets.open("stockfish_nnue.nnue").use { input ->
+                    nnueFile.outputStream().use { output ->
+                        val buffer = ByteArray(8192)
+                        var read: Int
+                        while (input.read(buffer).also { read = it } != -1) {
+                            output.write(buffer, 0, read)
+                        }
+                    }
+                }
+            }
+            val nnuePath = nnueFile.absolutePath
+
             if (!nativeStart()) return false
             nativeSend("uci")
             waitFor("uciok")
