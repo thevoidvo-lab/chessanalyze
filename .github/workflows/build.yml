@@ -52,11 +52,13 @@ jobs:
       - name: Find APK
         if: success()
         run: |
-          echo "=== Build output directory structure ==="
-          find app/build -name "*.apk" 2>/dev/null || echo "No APK found"
-          APK_PATH=$(find app/build -name "*.apk" | head -1)
+          echo "=== Searching for APK files ==="
+          find . -name "*.apk" 2>/dev/null || true
+          echo "=== Build directory structure ==="
+          find app/build -type f 2>/dev/null | head -50 || true
+          APK_PATH=$(find . -name "*.apk" | head -1)
           if [ -z "$APK_PATH" ]; then
-            echo "No APK found!"
+            echo "No APK found anywhere!"
             exit 1
           fi
           echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
