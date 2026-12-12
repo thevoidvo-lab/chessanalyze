@@ -52,12 +52,15 @@ jobs:
       - name: Find APK
         if: success()
         run: |
-          APK_PATH=$(find app/build/outputs/apk -name "*.apk" | head -1)
+          echo "=== Build output directory structure ==="
+          find app/build -name "*.apk" 2>/dev/null || echo "No APK found"
+          APK_PATH=$(find app/build -name "*.apk" | head -1)
           if [ -z "$APK_PATH" ]; then
             echo "No APK found!"
             exit 1
           fi
           echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
+          echo "Found APK: $APK_PATH"
 
       - name: Upload APK Artifact
         if: success()
