@@ -27,7 +27,7 @@ class StockfishEngine(context: Context) {
 
     private var initialized = false
 
-    private fun copyNnueFromAssets(assetManager: AssetManager): String {
+    private fun copyNnueFromAssets(assetManager: AssetManager, context: Context): String {
         val nnueFile = File(context.filesDir, "nn-6abd563d6cfa.nnue")
         if (!nnueFile.exists()) {
             assetManager.open("stockfish_nnue.nnue").use { input ->
@@ -46,7 +46,7 @@ class StockfishEngine(context: Context) {
     fun start(): Boolean {
         if (initialized) return true
         return try {
-            val nnuePath = copyNnueFromAssets(context.assets)
+            val nnuePath = copyNnueFromAssets(context.assets, context)
             if (!nativeStart()) return false
             nativeSend("uci")
             waitFor("uciok")
