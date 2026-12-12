@@ -30,25 +30,9 @@ class StockfishEngine(context: Context) {
     fun start(): Boolean {
         if (initialized) return true
         return try {
-            // Copy NNUE from assets to internal storage
-            val nnueFile = File(context.filesDir, "nn-6abd563d6cfa.nnue")
-            if (!nnueFile.exists()) {
-                context.assets.open("stockfish_nnue.nnue").use { input ->
-                    nnueFile.outputStream().use { output ->
-                        val buffer = ByteArray(8192)
-                        var read: Int
-                        while (input.read(buffer).also { read = it } != -1) {
-                            output.write(buffer, 0, read)
-                        }
-                    }
-                }
-            }
-            val nnuePath = nnueFile.absolutePath
-
             if (!nativeStart()) return false
             nativeSend("uci")
             waitFor("uciok")
-            nativeSend("setoption name EvalFile $nnuePath")
             nativeSend("setoption name Threads value 2")
             nativeSend("setoption name Hash value 32")
             nativeSend("isready")
