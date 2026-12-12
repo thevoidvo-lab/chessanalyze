@@ -40,7 +40,7 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace --info > build_output.log 2>&1 || true
+        run: gradle assembleDebug --stacktrace --info > build_output.log 2>&1
 
       - name: Upload Build Logs
         if: always()
@@ -49,24 +49,9 @@ jobs:
           name: Build-Logs
           path: build_output.log
 
-      - name: Find APK
-        if: success()
-        run: |
-          echo "=== Searching for APK files ==="
-          find . -name "*.apk" 2>/dev/null || true
-          echo "=== Build directory structure ==="
-          find app/build -type f 2>/dev/null | head -50 || true
-          APK_PATH=$(find . -name "*.apk" | head -1)
-          if [ -z "$APK_PATH" ]; then
-            echo "No APK found anywhere!"
-            exit 1
-          fi
-          echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
-          echo "Found APK: $APK_PATH"
-
       - name: Upload APK Artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ChessAnalyzer-debug
-          path: ${{ env.APK_PATH }}
+          path: app/build/outputs/apk/**/*.apk
