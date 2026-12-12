@@ -52,14 +52,21 @@ jobs:
       - name: List APK outputs
         if: success()
         run: |
-          echo "=== All APK files ==="
-          find app/build -name "*.apk" -type f 2>/dev/null || echo "No APK found"
-          echo "=== Build output directories ==="
-          find app/build/outputs -type d 2>/dev/null || echo "No outputs dir"
+          echo "=== All APK files in workspace ==="
+          find . -name "*.apk" -type f 2>/dev/null || echo "No APK found anywhere"
+          echo "=== All files in app/build/outputs ==="
+          find app/build/outputs -type f 2>/dev/null | head -50 || echo "No files in app/build/outputs"
+          APK_PATH=$(find . -name "*.apk" | head -1)
+          if [ -z "$APK_PATH" ]; then
+            echo "No APK found!"
+            exit 1
+          fi
+          echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
+          echo "Found APK: $APK_PATH"
 
       - name: Upload APK Artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ChessAnalyzer-debug
-          path: '**/*.apk'
+          path: ${{ env.APK_PATH }}
