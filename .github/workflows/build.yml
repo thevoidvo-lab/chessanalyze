@@ -49,6 +49,14 @@ jobs:
           name: Build-Logs
           path: build_output.log
 
+      - name: List APK outputs
+        if: success()
+        run: |
+          echo "=== All APK files ==="
+          find app/build -name "*.apk" -type f 2>/dev/null || echo "No APK found"
+          echo "=== Build output directories ==="
+          find app/build/outputs -type d 2>/dev/null || echo "No outputs dir"
+
       - name: Upload APK Artifact
         if: success()
         uses: actions/upload-artifact@v4
