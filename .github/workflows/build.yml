@@ -40,7 +40,7 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace 2>&1 | tee build_output.log
+        run: gradle assembleDebug --stacktrace > build_output.log 2>&1
 
       - name: Upload Build Logs
         if: always()
